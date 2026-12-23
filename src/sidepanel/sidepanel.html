@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ghost-QA: Browser Chaos Monkey</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #09090b;
+      color: #f4f4f5;
+      font-size: 12px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #27272a;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .title { font-size: 14px; font-weight: 700; color: #c084fc; }
+    .badge {
+      font-size: 10px;
+      background: rgba(168, 85, 247, 0.15);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .card {
+      background: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    label { display: block; color: #a1a1aa; font-size: 11px; margin-bottom: 5px; }
+    select {
+      width: 100%;
+      background: #09090b;
+      color: #f4f4f5;
+      border: 1px solid #3f3f46;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      color: #d4d4d8;
+      font-size: 11px;
+    }
+    .btn {
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-family: inherit;
+    }
+    .btn-chaos { background: linear-gradient(135deg, #9333ea, #db2777); color: #fff; }
+    .btn-chaos:hover { opacity: 0.92; }
+    .btn-chaos:disabled { background: #27272a; color: #71717a; cursor: not-allowed; }
+    .btn-copy { background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46; font-size: 12px; }
+    .btn-copy:hover { background: #3f3f46; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      text-align: center;
+    }
+    .stat-box {
+      background: #09090b;
+      border: 1px solid #27272a;
+      border-radius: 6px;
+      padding: 6px;
+    }
+    .stat-val { font-size: 15px; font-weight: 700; color: #f4f4f5; }
+    .stat-lbl { font-size: 10px; color: #71717a; }
+    .bug-card {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid #ef4444;
+      border-radius: 6px;
+      padding: 8px;
+      margin-top: 8px;
+    }
+    .bug-type { color: #f87171; font-weight: 700; font-size: 11px; }
+    .bug-msg { color: #fecaca; margin-top: 3px; word-break: break-word; }
+    .bug-meta { color: #93c5fd; font-size: 10px; margin-top: 4px; }
+    .bug-repro { color: #a1a1aa; font-size: 10px; margin-top: 3px; }
+    .ok-banner { color: #34d399; font-weight: 600; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">👻 Ghost-QA Chaos</div>
+    <span class="badge">v3.0 • MIT Open-Source</span>
+  </div>
+
+  <div class="card">
+    <label for="duration-select">Chaos Preset & Duration</label>
+    <select id="duration-select">
+      <option value="5000">Quick UI Smoke (5 seconds)</option>
+      <option value="10000" selected>Standard Form & Click Fuzz (10 seconds)</option>
+      <option value="20000">Deep Stress & KZ Edge-Cases (20 seconds)</option>
+    </select>
+    <div class="checkbox-row">
+      <input type="checkbox" id="safe-mode" checked />
+      <label for="safe-mode" style="margin:0;">Safe Mode v2 (capture-phase nav & delete/logout guard)</label>
+    </div>
+    <button id="run-btn" class="btn btn-chaos">👻 Unleash Chaos Monkey</button>
+    <div id="run-status" style="margin-top:6px;color:#a1a1aa;"></div>
+  </div>
+
+  <div id="report-card" class="card" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-weight:700;color:#e4e4e7;">Chaos Audit Telemetry</span>
+      <span id="recovered-badge" style="display:none;font-size:10px;color:#fbbf24;">↺ Restored</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div id="stat-inputs" class="stat-val">0</div>
+        <div class="stat-lbl">Fuzzed Inputs</div>
+      </div>
+      <div class="stat-box">
+        <div id="stat-clicks" class="stat-val">0</div>
+        <div class="stat-lbl">Chaos Clicks</div>
+      </div>
+      <div class="stat-box">
+        <div id="stat-bugs" class="stat-val" style="color:#f87171;">0</div>
+        <div class="stat-lbl">Bugs Found</div>
+      </div>
+    </div>
+
+    <div id="bugs-container"></div>
+
+    <button id="copy-prompt-btn" class="btn btn-copy">📋 Copy AI Fix Prompt (Cursor / Copilot)</button>
+    <div id="copy-status" style="color:#34d399;font-size:11px;margin-top:4px;"></div>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

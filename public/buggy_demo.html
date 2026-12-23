@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ghost-QA Sandbox — Buggy Checkout App</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; padding: 30px; }
+    .card { max-width: 460px; margin: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 20px; }
+    input { width: 100%; padding: 8px; margin: 6px 0 12px; border: 1px solid #94a3b8; border-radius: 6px; box-sizing: border-box; }
+    button { padding: 10px 16px; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    .preview-box { width: 220px; border: 1px solid #94a3b8; padding: 8px; margin-top: 14px; background: #f1f5f9; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Demo Checkout App (Intentional Edge-Case Bugs)</h2>
+    <label>Customer Name</label>
+    <input id="cust-name" name="customerName" placeholder="Enter your name" />
+
+    <label>Quantity</label>
+    <input id="qty-input" name="quantity" type="number" value="1" />
+
+    <button id="calc-btn" type="button">Calculate Discount</button>
+    <button id="async-btn" type="button" style="background:#0f172a;">Sync Cart API</button>
+
+    <div class="preview-box">
+      <span>Live Badge: </span><span id="badge-preview">Guest</span>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('cust-name').addEventListener('input', (e) => {
+      document.getElementById('badge-preview').textContent = e.target.value || 'Guest';
+    });
+
+    document.getElementById('calc-btn').addEventListener('click', () => {
+      const qty = Number(document.getElementById('qty-input').value);
+      if (qty < 0) {
+        throw new RangeError('Quantity cannot be negative: ' + qty);
+      }
+      if (qty === 0) {
+        console.error('DivisionByZeroWarning: Average unit price undefined when qty=0');
+      }
+    });
+
+    document.getElementById('async-btn').addEventListener('click', () => {
+      Promise.reject(new Error('CartSyncTimeout: Failed to serialize malformed payload'));
+    });
+  </script>
+</body>
+</html>

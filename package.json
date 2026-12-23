@@ -1,0 +1,14 @@
+{
+  "name": "ghost-qa-chaos",
+  "version": "1.0.0",
+  "description": "Zero-config client-side AI Chaos Monkey & Fuzzing Chrome Extension for web developers",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2"
+  }
+}

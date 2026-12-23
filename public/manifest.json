@@ -1,0 +1,44 @@
+﻿{
+    "manifest_version":  3,
+    "name":  "Ghost-QA: Browser Chaos Monkey",
+    "version":  "1.0.0",
+    "description":  "Zero-config client-side Chaos Monkey \u0026 Fuzzing agent. Finds UI crashes, console errors, and layout overflows in 15 seconds.",
+    "permissions":  [
+                        "activeTab",
+                        "sidePanel",
+                        "scripting",
+                        "storage"
+                    ],
+    "host_permissions":  [
+                             "\u003call_urls\u003e"
+                         ],
+    "background":  {
+                       "service_worker":  "background.js",
+                       "type":  "module"
+                   },
+    "side_panel":  {
+                       "default_path":  "sidepanel.html"
+                   },
+    "action":  {
+                   "default_title":  "Unleash Ghost-QA Chaos Monkey"
+               },
+    "content_security_policy":  {
+                                    "extension_pages":  "script-src \u0027self\u0027; object-src \u0027self\u0027;"
+                                },
+    "icons":  {
+                  "16":  "icons/icon16.png",
+                  "48":  "icons/icon48.png",
+                  "128":  "icons/icon128.png"
+              },
+    "content_scripts":  [
+                            {
+                                "run_at":  "document_start",
+                                "matches":  [
+                                                "\u003call_urls\u003e"
+                                            ],
+                                "js":  [
+                                           "bridge.js"
+                                       ]
+                            }
+                        ]
+}
