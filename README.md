@@ -1,5 +1,7 @@
 ﻿# Ghost-QA Chaos (v2.0)
 
+![Ghost-QA Chaos Demo](./demo.gif)
+
 **Zero-Backend Browser Chaos Monkey, DOM Geometry Auditor & AI-Ready Regression Test Generator (Chrome Manifest V3).**
 
 Ghost-QA Chaos is a 100% client-side exploratory fuzzing extension designed to break web applications locally, inspect framework state mutations, catch layout collisions, and export ready-to-use **Playwright / Cypress** tests or **AI Fix Prompts** for Cursor, Windsurf, and Copilot.
@@ -26,6 +28,7 @@ Use Ghost-QA Chaos strictly on local development environments, QA staging server
 ## License
 
 MIT License - see LICENSE for details.
+
 
 
 
