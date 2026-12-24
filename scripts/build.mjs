@@ -1,4 +1,4 @@
-﻿import fs from 'node:fs';
+import fs from 'node:fs';
 import zlib from 'node:zlib';
 import * as esbuild from 'esbuild';
 
@@ -64,11 +64,20 @@ fs.copyFileSync('public/sidepanel.html', 'dist/sidepanel.html');
 await esbuild.build({
   entryPoints: {
     background: 'src/background/background.js',
-    sidepanel: 'src/sidepanel/sidepanel.js',
-    bridge: 'src/content/bridge.js'
+    sidepanel: 'src/sidepanel/sidepanel.js'
   },
   bundle: true,
   format: 'esm',
+  outdir: 'dist',
+  minify: true
+});
+
+await esbuild.build({
+  entryPoints: {
+    inject: 'src/content/page_bridge.js'
+  },
+  bundle: true,
+  format: 'iife',
   outdir: 'dist',
   minify: true
 });
