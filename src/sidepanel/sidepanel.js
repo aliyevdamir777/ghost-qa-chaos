@@ -35,6 +35,21 @@ const exportSpecBtn = document.getElementById('export-spec-btn');
 const verifyBtn = document.getElementById('verify-btn');
 const actionStatus = document.getElementById('action-status');
 const stepEls = Array.from(document.querySelectorAll('#pipeline .step'));
+stepEls.forEach((el, idx) => {
+  el.style.cursor = 'pointer';
+  el.addEventListener('click', () => {
+    if (uiBusy) return;
+    if (idx === 0 && !runBtn.disabled) runBtn.click();
+    if (idx === 1 && !minimizeBtn.disabled) {
+      minimizeBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      minimizeBtn.click();
+    }
+    if (idx === 2 && !verifyBtn.disabled) {
+      verifyBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      verifyBtn.click();
+    }
+  });
+});
 
 function escHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (ch) => (
@@ -220,13 +235,35 @@ async function runChaosSessionInTab(tabId, options) {
     world: 'MAIN',
     files: ['inject.js']
   });
-  const execRes = await chrome.scripting.executeScript({
-    target: { tabId },
-    world: 'MAIN',
-    func: (sessionOptions) => globalThis.__GHOST_QA__.runChaosSession(sessionOptions),
-    args: [options]
-  });
-  return execRes && execRes[0] ? execRes[0].result : null;
+
+  const maxWaitMs = Number(options?.durationMs || 10000) + 2000;
+  let onNavComplete = null;
+  let timerId = null;
+
+  try {
+    const scriptPromise = chrome.scripting.executeScript({
+      target: { tabId },
+      world: 'MAIN',
+      func: (sessionOptions) => globalThis.__GHOST_QA__.runChaosSession(sessionOptions),
+      args: [options]
+    });
+
+    const navOrTimeoutPromise = new Promise((resolve) => {
+      timerId = setTimeout(() => resolve(null), maxWaitMs);
+      onNavComplete = (updatedTabId, changeInfo) => {
+        if (updatedTabId === tabId && changeInfo.status === 'complete') {
+          setTimeout(() => resolve(null), 300);
+        }
+      };
+      chrome.tabs.onUpdated.addListener(onNavComplete);
+    });
+
+    const execRes = await Promise.race([scriptPromise, navOrTimeoutPromise]);
+    return execRes && execRes[0] ? execRes[0].result : null;
+  } finally {
+    if (timerId) clearTimeout(timerId);
+    if (onNavComplete) chrome.tabs.onUpdated.removeListener(onNavComplete);
+  }
 }
 
 bugsContainer.addEventListener('click', (event) => {
@@ -275,6 +312,18 @@ runBtn.addEventListener('click', async () => {
       safeMode: safeModeCheckbox.checked
     });
     if (!result) {
+      await tryRestoreFromActiveTab();
+      if (lastReport) {
+        selectedBugIndex = 0;
+        pipeline[0] = 'done';
+        runStatus.textContent = `Recovered after navigation on ${pageHost(lastReport.url)}.`;
+        return;
+      }
+      pipeline[0] = 'fail';
+      runStatus.textContent = 'The page navigated before the session finished.';
+      return;
+    }
+    if (false) {
       pipeline[0] = 'fail';
       runStatus.textContent = 'The page navigated before the session finished.';
       return;

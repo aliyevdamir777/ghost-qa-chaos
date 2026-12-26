@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Ghost-QA Chaos Engine v3.0 (MAIN world)
  * - 120-node React Fiber / Vue 3 Inspector + _debugSource + CSS Layout Snapshot
  * - Hit-tested UI_ELEMENT_OVERLAP via elementsFromPoint (ignores legitimate modals)
@@ -571,6 +571,11 @@ export async function runChaosSession(options = {}) {
       persistSnapshot();
       await sleep(stepDelayMs);
     }
+
+    const preGeom = runGeometryAudit(recordBug, true);
+    overflowCount = preGeom.overflowCount;
+    overlapCount = preGeom.overlapCount;
+    persistSnapshot();
 
     const clickables = Array.from(document.querySelectorAll('button, [role="button"], a')).filter((el) => {
       if (!isVisible(el) || el.disabled) return false;
