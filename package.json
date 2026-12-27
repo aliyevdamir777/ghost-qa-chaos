@@ -1,0 +1,19 @@
+{
+  "name": "ghost-ddmin",
+  "version": "1.0.0",
+  "description": "Zero-dependency browser DOM X-Ray & Zeller ddmin failure reducer for Playwright and browser agents.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test chaos.test.js"
+  },
+  "keywords": [
+    "playwright",
+    "ddmin",
+    "delta-debugging",
+    "browser-agent",
+    "dom-xray",
+    "qa-automation",
+    "accessibility"
+  ]
+}

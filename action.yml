@@ -1,0 +1,13 @@
+name: 'Ghost-QA ddmin Reducer'
+description: 'Zero-token browser chaos fuzzer, DOM X-Ray scanner, and Zeller ddmin Playwright test generator'
+inputs:
+  target-url:
+    description: 'Target URL to audit'
+    required: false
+    default: 'http://localhost:3000'
+outputs:
+  minimal-steps-count:
+    description: 'Number of steps after Zeller ddmin reduction'
+runs:
+  using: 'node20'
+  main: 'ci-entrypoint.js'
